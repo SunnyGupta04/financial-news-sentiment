@@ -1,0 +1,6 @@
+ticker,llm_articles,llm_avg_score,label_agreement_pct,vader_same_day_r,vader_same_day_t,vader_same_day_days,vader_next_day_r,vader_next_day_t,vader_next_day_days,llm_same_day_r,llm_same_day_t,llm_same_day_days,llm_next_day_r,llm_next_day_t,llm_next_day_days
+AAPL,50,0.002,46.0,0.301,2.38,59,-0.116,-0.88,58,,,1,,,1
+MSFT,50,0.016,52.0,0.313,2.28,50,-0.046,-0.32,49,,,1,,,1
+NVDA,50,0.144,66.0,0.592,3.67,27,0.372,1.97,26,,,1,,,1
+TSLA,50,0.058,44.0,0.206,1.56,57,0.014,0.1,56,,,2,,,2
+AMZN,50,-0.044,34.0,0.209,1.47,49,0.071,0.48,48,,,1,,,1

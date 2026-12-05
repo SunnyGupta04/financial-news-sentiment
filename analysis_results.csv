@@ -1,0 +1,6 @@
+ticker,news_articles,trading_days_matched,corr_same_day,days_for_next_day,corr_next_day
+AAPL,3004,61,0.232,60,0.015
+MSFT,3284,56,0.051,55,-0.089
+NVDA,3639,32,0.239,31,0.03
+TSLA,2882,60,0.123,59,0.047
+AMZN,3274,54,0.228,53,0.049

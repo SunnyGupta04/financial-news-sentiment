@@ -1,0 +1,10 @@
+streamlit
+pandas
+numpy
+matplotlib
+altair
+yfinance
+finnhub-python
+vaderSentiment
+python-dotenv
+groq
