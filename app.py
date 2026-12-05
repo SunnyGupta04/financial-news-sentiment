@@ -35,8 +35,13 @@ def load_daily(ticker: str):
     llm = load_llm(ticker)
     if llm is None:
         return None, None
+
     prices = fetch_prices_long(ticker)
-    full = score(fetch_news_long(ticker))
+    raw = fetch_news_long(ticker)
+    if raw.empty:
+        return "no_news", None
+
+    full = score(raw)
     vader_daily = align_to_trading_days(full, prices).rename(columns={"sentiment": "vader"})
     llm_daily = (
         align_to_trading_days(llm.assign(sentiment=llm["llm_score"]).dropna(subset=["llm_score"]), prices)
@@ -89,7 +94,8 @@ def price_chart(merged: pd.DataFrame, ticker: str) -> alt.LayerChart:
     price_line = (
         alt.Chart(merged)
         .mark_line(color=PRICE_COLOR, strokeWidth=2)
-        .encode(x=alt.X("date:T", title="Date"), y=alt.Y("close:Q", title="Close (USD)", scale=alt.Scale(zero=False)))
+        .encode(x=alt.X("date:T", title="Date"),
+                y=alt.Y("close:Q", title="Close (USD)", scale=alt.Scale(zero=False)))
     )
     loss_points = (
         alt.Chart(merged[merged["return_pct"] < 0])
@@ -104,8 +110,19 @@ def price_chart(merged: pd.DataFrame, ticker: str) -> alt.LayerChart:
 ticker = st.sidebar.selectbox("Ticker", TICKERS)
 merged, prices = load_daily(ticker)
 
-if merged is None or merged.empty:
-    st.warning(f"No LLM results for {ticker} yet. Run `python llm_sentiment.py` first, or pick another ticker.")
+if merged is None:
+    st.warning(f"No LLM results for {ticker} yet. Check that the llm_cache folder is in the repository.")
+    st.stop()
+
+if isinstance(merged, str) and merged == "no_news":
+    st.error(
+        "Finnhub returned no news for this ticker. Check that FINNHUB_API_KEY is correct in the "
+        "app's Secrets, or wait a few minutes if the free limit was reached. Then use Reboot app."
+    )
+    st.stop()
+
+if merged.empty:
+    st.warning(f"No matching trading days for {ticker}.")
     st.stop()
 
 stats = correlations(merged)
@@ -119,8 +136,8 @@ st.caption("Correlations are based on small samples (a few dozen trading days). 
            "VADER uses the full 90-day news; the LLM covers only the most recent 50 articles per ticker.")
 
 st.subheader(f"{ticker}: sentiment and closing price")
-st.altair_chart(sentiment_chart(merged, ticker), width="stretch")
-st.altair_chart(price_chart(merged, ticker), width="stretch")
+st.altair_chart(sentiment_chart(merged, ticker), use_container_width=True)
+st.altair_chart(price_chart(merged, ticker), use_container_width=True)
 
 st.subheader("Recent headlines (LLM-scored)")
 llm_table = load_llm(ticker)
@@ -130,6 +147,6 @@ else:
     headlines = llm_table.sort_values("datetime", ascending=False)
     st.dataframe(
         headlines[["date", "headline", "sentiment", "llm_score", "llm_reason"]].head(50),
-        width="stretch",
+        use_container_width=True,
         hide_index=True,
     )
